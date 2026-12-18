@@ -14,54 +14,49 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Lấy mã nguồn
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2. Cài Java 17
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Cài Android SDK và chấp nhận license
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
           packages: platform-tools
 
-      # 4. Chấp nhận giấy phép SDK
-      - name: Accept Android SDK Licenses
+      - name: Accept SDK Licenses
         run: yes | sdkmanager --licenses
 
-      # 5. Cài Android SDK 35
       - name: Install Android SDK 35
         run: |
           sdkmanager --install \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      # 6. Chấp nhận license lần nữa
-      - name: Verify SDK Licenses
-        run: yes | sdkmanager --licenses
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      # 7. Cấp quyền chạy Gradle Wrapper
-      - name: Grant Gradle Permission
-        run: chmod +x gradlew
+      - name: Check Project
+        run: |
+          ls -la
+          find . -maxdepth 3 \
+            \( -name "settings.gradle" \
+            -o -name "settings.gradle.kts" \)
 
-      # 8. Build APK
       - name: Build Debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
-      # 9. Xuất APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FileMasterUltra-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
           
